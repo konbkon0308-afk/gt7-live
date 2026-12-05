@@ -452,6 +452,25 @@
       .picker-wrap .hexval{ font-family:"Barlow Condensed",sans-serif; font-size:1rem; letter-spacing:.08em; color:var(--ink); }
       .sheet-actions{ display:flex; gap:.6rem; margin-top:1.3rem; }
       .sheet-actions .btn{ flex:1; padding:.7rem .9rem; font-size:.9rem; }
+      .link-row{ display:flex; gap:.5rem; flex-wrap:wrap; }
+      .link-row input[type="text"]{ flex:1 1 220px; min-width:0; font-size:.82rem; }
+      .link-row .btn{ flex:none; }
+      .link-status{ color:var(--gold); font-weight:700; }
+
+      /* ============ TOAST (settings received) ============ */
+      .toast{
+        position:fixed; left:50%; bottom:22px; z-index:80;
+        transform:translate(-50%, 18px);
+        max-width:min(92vw, 540px);
+        background:linear-gradient(180deg,#1e2431,#11141c);
+        border:1px solid var(--line); border-left:4px solid var(--accent);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 16px 38px rgba(0,0,0,.55);
+        color:var(--ink); font-size:.86rem; font-weight:700; letter-spacing:.04em; line-height:1.55;
+        padding:.7rem 1rem;
+        opacity:0; pointer-events:none;
+        transition:opacity .35s ease, transform .35s ease;
+      }
+      .toast.show{ opacity:1; transform:translate(-50%, 0); }
 
       @media (max-width: 1020px){
         .stage{ grid-template-columns:minmax(0,1fr); }
@@ -493,7 +512,7 @@
           <div class="cond" id="clock">--:--:--</div>
           <small>JAPAN STANDARD TIME</small>
         </div>
-        <div class="ver-chip">バージョン 3</div>
+        <div class="ver-chip">バージョン 4</div>
       </div>
     </header>
     <div class="checker-strip"></div>
@@ -589,10 +608,13 @@
 
     <footer>
       <span class="f-title">Granturismo GT300 race</span>
-      <span>GT7 LIVE 中継 — バージョン 3</span>
+      <span>GT7 LIVE 中継 — バージョン 4</span>
       <span>配信: Twitch / cornwallalbion</span>
       <span>※ 本ページはファンメイドの中継風フレームです。表示されるスポンサー名はすべて架空のものです。</span>
     </footer>
+
+    <!-- ======= TOAST ======= -->
+    <div class="toast" id="toast" role="status">🏁 設定を受け取りました — テーマカラーや車の表示を反映し、この端末に保存しました。</div>
 
     <!-- ======= SETTINGS SHEET ======= -->
     <div class="sheet-back" id="sheetBack">
@@ -641,6 +663,18 @@
             <input type="color" id="carPicker" value="#e60012" />
             自由に選ぶ <span class="hexval" id="carHex">#E60012</span>
           </label>
+        </div>
+
+        <h4>設定リンク（相手に同じ見た目で見せる）</h4>
+        <div class="field">
+          <label for="linkOut">いまの設定が入ったリンク</label>
+          <div class="link-row">
+            <input type="text" id="linkOut" readonly placeholder="下のボタンでリンクを作ります" />
+            <button class="btn red" id="makeLink" type="button">設定リンクを作る</button>
+            <button class="btn" id="copyLink" type="button">コピーする</button>
+          </div>
+          <p class="field-note">テーマカラー・ドライバー名・車名・ゼッケン・車両カラーが入ったリンクです。このリンクを開いた端末では設定が自動で反映され、その端末に保存されます（次回からは通常のリンクでも同じ見た目になります）。<b>写真は容量の都合でリンクには入りません</b>（写真はこの端末だけの表示です）。</p>
+          <p class="field-note link-status" id="linkStatus"></p>
         </div>
 
         <div class="sheet-actions">
@@ -829,6 +863,36 @@
           }
         }catch(e){ /* storage unavailable — defaults stay */ }
 
+        /* ---------- Settings link: URL parameters override and get saved ---------- */
+        var linkApplied = false;
+        try{
+          var params = new URLSearchParams(location.search);
+          function hexParam(v){ return (v && /^[0-9a-fA-F]{6}$/.test(v)) ? "#" + v.toLowerCase() : null; }
+          var pAccent = hexParam(params.get("a"));
+          if (pAccent){ state.accent = pAccent; linkApplied = true; }
+          var pDriver = params.get("d");
+          if (pDriver){ state.driverName = String(pDriver).slice(0,24); linkApplied = true; }
+          var pCar = params.get("car");
+          if (pCar){ state.carName = String(pCar).slice(0,40); linkApplied = true; }
+          var pNum = params.get("num");
+          if (pNum !== null && pNum !== "" && !isNaN(Number(pNum))){
+            state.num = String(Math.max(0, Math.min(999, Number(pNum))));
+            linkApplied = true;
+          }
+          var pColor = hexParam(params.get("c"));
+          if (pColor){
+            state.color = pColor;
+            state.colorName = colorName(CAR_COLORS, pColor);
+            var pColorName = params.get("cn");
+            if (pColorName && state.colorName === "カスタムカラー") state.colorName = String(pColorName).slice(0,20);
+            linkApplied = true;
+          }
+          if (linkApplied){
+            try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ /* keep in-memory state */ }
+            try{ history.replaceState(null, "", location.pathname + location.hash); }catch(e){ /* ignore */ }
+          }
+        }catch(e){ /* no usable parameters — saved settings stay */ }
+
         var root = document.documentElement;
         var driverNameEl = document.getElementById("driverName");
         var cornerDriver = document.getElementById("cornerDriver");
@@ -879,6 +943,13 @@
           buildTicker();
         }
         applyAll();
+
+        /* ----- Toast when settings arrived via a settings link ----- */
+        if (linkApplied){
+          var toastEl = document.getElementById("toast");
+          toastEl.classList.add("show");
+          setTimeout(function(){ toastEl.classList.remove("show"); }, 5200);
+        }
 
         /* ----- Settings sheet wiring ----- */
         var back = document.getElementById("sheetBack");
@@ -1020,6 +1091,52 @@
           }
           applyAll();
           back.classList.remove("open");
+        });
+
+        /* ----- Settings link: build & copy ----- */
+        var linkOut = document.getElementById("linkOut");
+        var linkStatus = document.getElementById("linkStatus");
+        document.getElementById("makeLink").addEventListener("click", function(){
+          var s = {
+            accent: draft ? draft.accent : state.accent,
+            driverName: draft ? draft.driverName : state.driverName,
+            carName: draft ? draft.carName : state.carName,
+            num: draft ? draft.num : state.num,
+            color: draft ? draft.color : state.color,
+            colorName: draft ? draft.colorName : state.colorName
+          };
+          var dn = inDriver.value.trim(); if (dn) s.driverName = dn.slice(0,24);
+          var nm = inName.value.trim(); if (nm) s.carName = nm.slice(0,40);
+          var no = inNum.value.trim();
+          if (no !== "" && !isNaN(Number(no))) s.num = String(Math.max(0, Math.min(999, Number(no))));
+          var q = [];
+          q.push("a=" + encodeURIComponent(String(s.accent).replace("#","")));
+          q.push("d=" + encodeURIComponent(s.driverName));
+          q.push("car=" + encodeURIComponent(s.carName));
+          q.push("num=" + encodeURIComponent(s.num));
+          q.push("c=" + encodeURIComponent(String(s.color).replace("#","")));
+          if (s.colorName && s.colorName !== colorName(CAR_COLORS, s.color)) q.push("cn=" + encodeURIComponent(s.colorName));
+          var base = location.href.split(/[?#]/)[0];
+          linkOut.value = base + "?" + q.join("&");
+          linkStatus.textContent = "リンクを作りました。「コピーする」を押して、そのままLINEなどで送ってください。";
+        });
+        document.getElementById("copyLink").addEventListener("click", function(){
+          if (!linkOut.value){
+            linkStatus.textContent = "まず「設定リンクを作る」を押してください。";
+            return;
+          }
+          linkOut.focus();
+          linkOut.select();
+          function done(){ linkStatus.textContent = "コピーしました ✅ そのまま送れば、開いた相手の画面にも同じ設定が反映されます。"; }
+          if (navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(linkOut.value).then(done, function(){
+              try{ document.execCommand("copy"); }catch(e){ /* ignore */ }
+              done();
+            });
+          } else {
+            try{ document.execCommand("copy"); }catch(e){ /* ignore */ }
+            done();
+          }
         });
       })();
     </script>
