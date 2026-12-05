@@ -8,7 +8,7 @@
     <title>GT7 LIVE 中継 — Granturismo GT300 race</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,600;1,700;1,800&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;0,900;1,600;1,700;1,800;1,900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
     </style>
@@ -33,6 +33,8 @@
       body{
         background:
           radial-gradient(1200px 500px at 85% -10%, rgba(255,255,255,.045), transparent 60%),
+          repeating-linear-gradient(45deg, rgba(255,255,255,.016) 0 2px, transparent 2px 5px),
+          repeating-linear-gradient(-45deg, rgba(255,255,255,.016) 0 2px, transparent 2px 5px),
           var(--bg);
         color:var(--ink);
         font-family:"Noto Sans JP", system-ui, sans-serif;
@@ -53,17 +55,38 @@
         content:""; position:absolute; inset:0; pointer-events:none;
         background:repeating-linear-gradient(115deg, transparent 0 46px, rgba(255,255,255,.018) 46px 47px);
       }
+      .topbar::before{
+        content:""; position:absolute; top:0; bottom:0; width:180px; z-index:2; pointer-events:none;
+        background:linear-gradient(100deg, transparent, rgba(255,255,255,.13) 45%, rgba(255,255,255,.22) 50%, rgba(255,255,255,.13) 55%, transparent);
+        transform:translateX(-260px) skewX(-18deg);
+        animation:shineSweep 6.5s ease-in-out infinite;
+      }
+      @keyframes shineSweep{
+        0%{ transform:translateX(-260px) skewX(-18deg); }
+        38%,100%{ transform:translateX(110vw) skewX(-18deg); }
+      }
       .live-chip{
+        position:relative; overflow:hidden;
         display:flex; align-items:center; gap:.5rem;
-        background:linear-gradient(135deg,var(--accent),var(--accent-dark));
+        background:
+          linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,.05) 42%, rgba(0,0,0,.10) 62%, rgba(0,0,0,.30)),
+          linear-gradient(135deg,var(--accent),var(--accent-dark));
         color:#fff; padding:.55rem 1rem .55rem .9rem;
         clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);
-        font-family:"Barlow Condensed",sans-serif; font-weight:800; font-style:italic;
+        font-family:"Barlow Condensed",sans-serif; font-weight:900; font-style:italic;
         letter-spacing:.14em; font-size:1.15rem; white-space:nowrap;
+        text-shadow:0 1px 3px rgba(0,0,0,.45), 0 0 14px rgba(255,255,255,.35);
         transition:background .3s ease;
+      }
+      .live-chip::after{
+        content:""; position:absolute; top:0; bottom:0; width:52px; pointer-events:none;
+        background:linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent);
+        transform:translateX(-90px) skewX(-18deg);
+        animation:shineSweep 3.8s ease-in-out infinite;
       }
       .live-dot{
         width:10px; height:10px; border-radius:50%; background:#fff; flex:none;
+        box-shadow:0 0 10px rgba(255,255,255,.9), 0 0 20px rgba(255,255,255,.45);
         animation:pulse 1.6s ease-out infinite;
       }
       @keyframes pulse{
@@ -73,9 +96,10 @@
       }
       .event-block{ padding:.45rem 1rem .5rem 1.1rem; min-width:0; flex:1; }
       .event-name{
-        font-family:"Barlow Condensed",sans-serif; font-style:italic; font-weight:800;
+        font-family:"Barlow Condensed",sans-serif; font-style:italic; font-weight:900;
         font-size:clamp(1.35rem, 3.4vw, 2.1rem); line-height:1.02; letter-spacing:.02em;
         white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+        text-shadow:0 2px 0 rgba(0,0,0,.55), 0 0 22px rgba(255,255,255,.10);
       }
       .event-name .gt300{ color:var(--accent); transition:color .3s ease; }
       .event-sub{
@@ -86,19 +110,28 @@
         display:flex; align-items:center; gap:1rem; padding:.4rem 1rem .4rem .4rem;
         text-align:right; white-space:nowrap;
       }
-      .clock-box .cond{ font-size:1.5rem; font-weight:700; letter-spacing:.06em; line-height:1; }
+      .clock-box .cond{ font-size:1.5rem; font-weight:700; letter-spacing:.06em; line-height:1; font-variant-numeric:tabular-nums; text-shadow:0 0 12px rgba(255,255,255,.18); }
       .clock-box small{ display:block; color:var(--ink-faint); font-size:.62rem; letter-spacing:.24em; font-weight:700; margin-top:.15rem; }
       .ver-chip{
         border:1px solid var(--line); color:var(--ink-dim);
         font-size:.68rem; font-weight:700; letter-spacing:.12em;
-        padding:.3rem .55rem; background:rgba(255,255,255,.03);
+        padding:.3rem .55rem;
+        background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
       }
-      .checker-strip{ height:10px; background:var(--checker); background-size:20px 20px; opacity:.9; }
+      .checker-strip{
+        height:10px; background:var(--checker); background-size:20px 20px; opacity:.9;
+        box-shadow:0 1px 0 rgba(255,255,255,.15), 0 3px 8px rgba(0,0,0,.5);
+        animation:checkerSlide 1.4s linear infinite;
+      }
+      @keyframes checkerSlide{ from{ background-position:0 0; } to{ background-position:20px 0; } }
 
       /* ============ SPONSOR BAND ============ */
       .sponsor-band{
         display:flex; align-items:center; gap:1rem;
-        background:var(--bg2); border-bottom:1px solid var(--line);
+        background:linear-gradient(180deg,#171b24,#0b0d12 55%,#08090d);
+        border-bottom:1px solid var(--line);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.07), inset 0 -10px 18px rgba(0,0,0,.45);
         padding:.4rem 1rem; min-height:52px; overflow:hidden;
       }
       .sponsor-label{
@@ -107,20 +140,35 @@
       }
       .sponsor-stage{ position:relative; flex:1; height:40px; }
       .sponsor-slide{
-        position:absolute; inset:0; display:flex; align-items:center; gap:2.2rem;
-        opacity:0; transform:translateX(26px);
-        transition:opacity .7s ease, transform .7s ease;
+        position:absolute; inset:0; display:flex; align-items:center; gap:1.1rem;
+        opacity:0; transform:translateX(34px) scale(.985);
+        transition:opacity .7s ease, transform .7s cubic-bezier(.22,.8,.3,1);
         pointer-events:none; overflow:hidden;
       }
-      .sponsor-slide.on{ opacity:1; transform:translateX(0); pointer-events:auto; }
+      .sponsor-slide.on{ opacity:1; transform:translateX(0) scale(1); pointer-events:auto; }
       .slogo{
+        position:relative; overflow:hidden;
         font-family:"Barlow Condensed",sans-serif; white-space:nowrap; line-height:1;
-        display:flex; align-items:baseline; gap:.45rem;
+        display:flex; align-items:center; gap:.5rem;
+        padding:.34rem .95rem .34rem .45rem;
+        background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 48%, rgba(0,0,0,.28));
+        border:1px solid rgba(255,255,255,.14);
+        clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);
+        text-shadow:0 1px 3px rgba(0,0,0,.6);
+      }
+      .slogo::after{
+        content:""; position:absolute; top:0; bottom:0; width:44px; pointer-events:none;
+        background:linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent);
+        transform:translateX(-80px) skewX(-18deg);
+        animation:shineSweep 5.2s ease-in-out infinite;
       }
       .slogo .mark{
         display:inline-flex; align-items:center; justify-content:center;
-        width:26px; height:26px; font-style:normal; font-weight:800; font-size:.95rem;
+        width:27px; height:27px; font-style:normal; font-weight:900; font-size:1rem;
         color:#0a0b0e; align-self:center; flex:none;
+        clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%);
+        box-shadow:inset 0 2px 0 rgba(255,255,255,.55), inset 0 -7px 9px rgba(0,0,0,.35), inset 1px 0 0 rgba(255,255,255,.25);
+        text-shadow:0 1px 0 rgba(255,255,255,.35);
       }
       .slogo small{ font-family:"Noto Sans JP",sans-serif; font-size:.58rem; letter-spacing:.28em; color:var(--ink-faint); font-weight:700; }
 
@@ -133,7 +181,8 @@
       .video-frame{
         position:relative; background:#000;
         border:1px solid var(--line);
-        box-shadow:0 18px 50px rgba(0,0,0,.55);
+        box-shadow:0 18px 50px rgba(0,0,0,.55), 0 0 42px -10px var(--accent), inset 0 0 0 1px rgba(255,255,255,.05);
+        transition:box-shadow .3s ease;
       }
       .video-frame::before{
         content:""; position:absolute; top:0; left:0; right:0; height:4px; z-index:3;
@@ -144,36 +193,57 @@
       .video-ratio iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
       .video-corner{
         position:absolute; z-index:4; font-family:"Barlow Condensed",sans-serif;
-        font-style:italic; font-weight:700; letter-spacing:.18em; font-size:.78rem;
+        font-style:italic; font-weight:800; letter-spacing:.18em; font-size:.78rem;
         color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.8); pointer-events:none;
+        background:linear-gradient(180deg, rgba(10,12,16,.72), rgba(10,12,16,.45));
+        border:1px solid rgba(255,255,255,.22);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 2px 10px rgba(0,0,0,.5);
+        padding:.22rem .6rem .22rem .5rem;
+        clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);
       }
-      .vc-tl{ top:10px; left:12px; }
-      .vc-br{ bottom:10px; right:12px; color:var(--gold); }
+      .vc-tl{ top:10px; left:12px; border-left:3px solid var(--accent); }
+      .vc-br{ bottom:10px; right:12px; color:var(--gold); border-right:3px solid var(--gold); }
       .video-under{
         display:flex; align-items:flex-start; gap:.9rem; flex-wrap:wrap;
         padding:.6rem .2rem 0;
       }
       .onair{ display:flex; align-items:baseline; gap:.5rem; font-family:"Barlow Condensed",sans-serif; flex:none; }
       .onair .lab{ font-size:.72rem; letter-spacing:.26em; color:var(--ink-faint); font-weight:700; }
-      .onair .val{ font-size:1.35rem; font-weight:700; letter-spacing:.08em; }
+      .onair .val{ font-size:1.35rem; font-weight:700; letter-spacing:.08em; font-variant-numeric:tabular-nums; }
       .watch-note{ color:var(--ink-dim); font-size:.8rem; line-height:1.65; margin:0; flex:1; min-width:220px; }
       .watch-note b{ color:var(--ink); }
 
       /* ============ SIDE PANELS ============ */
       .side{ display:flex; flex-direction:column; gap:14px; min-width:0; }
       .panel{
-        background:linear-gradient(180deg,var(--panel2),var(--panel));
+        background:
+          linear-gradient(155deg, rgba(255,255,255,.075), rgba(255,255,255,.015) 42%, rgba(0,0,0,.22)),
+          linear-gradient(180deg,var(--panel2),var(--panel));
         border:1px solid var(--line); position:relative; overflow:hidden;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.09), inset 1px 0 0 rgba(255,255,255,.04), 0 12px 32px rgba(0,0,0,.42);
+      }
+      .panel::before{
+        content:""; position:absolute; top:0; left:0; right:0; height:2px; z-index:2; pointer-events:none;
+        background:linear-gradient(90deg, var(--accent), rgba(255,255,255,.65) 30%, var(--gold) 55%, transparent 85%);
+        opacity:.85; transition:background .3s ease;
       }
       .panel-head{
+        position:relative; overflow:hidden;
         display:flex; align-items:center; gap:.55rem;
         padding:.5rem .8rem; border-bottom:1px solid var(--line);
-        background:rgba(255,255,255,.025);
+        background:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.012));
       }
-      .panel-head .sq{ width:9px; height:9px; background:var(--accent); transform:skewX(-18deg); flex:none; transition:background .3s ease; }
+      .panel-head::after{
+        content:""; position:absolute; top:0; bottom:0; width:60px; pointer-events:none;
+        background:linear-gradient(100deg, transparent, rgba(255,255,255,.16), transparent);
+        transform:translateX(-110px) skewX(-18deg);
+        animation:shineSweep 7.5s ease-in-out infinite;
+      }
+      .panel-head .sq{ width:9px; height:9px; background:var(--accent); transform:skewX(-18deg); flex:none; transition:background .3s ease; box-shadow:0 0 8px var(--accent); }
       .panel-head h2{
-        margin:0; font-family:"Barlow Condensed",sans-serif; font-style:italic; font-weight:800;
+        margin:0; font-family:"Barlow Condensed",sans-serif; font-style:italic; font-weight:900;
         letter-spacing:.16em; font-size:1.02rem;
+        text-shadow:0 1px 0 rgba(0,0,0,.6);
       }
       .panel-head .jp{ margin-left:auto; font-size:.66rem; letter-spacing:.2em; color:var(--ink-faint); font-weight:700; }
 
@@ -181,11 +251,15 @@
       .focus-body{ padding:.85rem .9rem 1rem; }
       .focus-driver{ display:flex; align-items:center; gap:.7rem; }
       .focus-num{
-        font-family:"Barlow Condensed",sans-serif; font-style:italic; font-weight:800;
+        font-family:"Barlow Condensed",sans-serif; font-style:italic; font-weight:900;
         font-size:2.5rem; line-height:.95; color:#fff;
-        background:var(--car); padding:.18rem .6rem .3rem .5rem;
+        background:
+          linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,.06) 42%, rgba(0,0,0,.10) 60%, rgba(0,0,0,.34)),
+          var(--car);
+        padding:.18rem .6rem .3rem .5rem;
         clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);
         min-width:74px; text-align:center;
+        text-shadow:0 2px 4px rgba(0,0,0,.45);
         transition:background .3s ease;
       }
       .focus-driver .who{ min-width:0; }
@@ -194,39 +268,86 @@
         white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
       }
       .focus-driver .team{ color:var(--ink-dim); font-size:.74rem; letter-spacing:.14em; font-weight:700; }
-      .car-stage{
-        margin:.55rem 0 .3rem; padding:.4rem .2rem .1rem;
-        background:radial-gradient(420px 90px at 50% 88%, rgba(0,0,0,.55), transparent 70%);
+      .focus-photo{
+        width:58px; height:58px; border-radius:50%; overflow:hidden; flex:none;
+        border:2px solid var(--accent); background:#232833;
+        display:flex; align-items:center; justify-content:center;
+        box-shadow:0 0 0 3px rgba(255,255,255,.08), 0 0 16px -2px var(--accent);
+        transition:border-color .3s ease, box-shadow .3s ease;
       }
-      .car-stage svg{ display:block; width:100%; height:auto; }
+      .focus-photo img{ width:100%; height:100%; object-fit:cover; display:none; }
+      .focus-photo .initial{ font-family:"Barlow Condensed",sans-serif; font-style:italic; font-weight:800; font-size:1.5rem; color:#fff; line-height:1; }
+      .photo-row{ display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; }
+      .photo-preview{
+        width:64px; height:64px; border-radius:50%; overflow:hidden; flex:none;
+        border:2px solid var(--accent); background:#232833;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .photo-preview img{ width:100%; height:100%; object-fit:cover; display:none; }
+      .photo-preview .initial{ font-family:"Barlow Condensed",sans-serif; font-style:italic; font-weight:800; font-size:1.6rem; color:#fff; line-height:1; }
+      .file-btn{ display:inline-flex; align-items:center; cursor:pointer; }
+      .field-note{ margin:.5rem 0 0; color:var(--ink-faint); font-size:.72rem; line-height:1.6; }
+      .car-stage{
+        position:relative; overflow:hidden;
+        margin:.55rem 0 .3rem; padding:.4rem .2rem .1rem;
+        background:
+          repeating-linear-gradient(115deg, transparent 0 34px, rgba(255,255,255,.022) 34px 35px),
+          radial-gradient(420px 90px at 50% 88%, rgba(0,0,0,.55), transparent 70%);
+      }
+      .car-stage::after{
+        content:""; position:absolute; top:0; bottom:0; width:70px; pointer-events:none;
+        background:linear-gradient(100deg, transparent, rgba(255,255,255,.14), transparent);
+        transform:translateX(-120px) skewX(-18deg);
+        animation:shineSweep 5.8s ease-in-out infinite;
+      }
+      .car-stage svg{ display:block; width:100%; height:auto; filter:drop-shadow(0 8px 14px rgba(0,0,0,.55)); }
       .car-name{
-        font-family:"Barlow Condensed",sans-serif; font-style:italic; font-weight:800;
+        font-family:"Barlow Condensed",sans-serif; font-style:italic; font-weight:900;
         font-size:1.45rem; letter-spacing:.03em; line-height:1.1;
+        text-shadow:0 2px 0 rgba(0,0,0,.5), 0 0 16px rgba(255,255,255,.08);
       }
       .car-meta{ display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.5rem; }
       .meta-chip{
         display:inline-flex; align-items:center; gap:.4rem;
-        border:1px solid var(--line); background:rgba(255,255,255,.03);
+        border:1px solid var(--line);
+        background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.015));
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
         font-size:.72rem; font-weight:700; letter-spacing:.08em; padding:.28rem .55rem; color:var(--ink-dim);
       }
       .meta-chip b{ color:var(--ink); }
       .color-dot{ width:14px; height:14px; border-radius:3px; background:var(--car); border:1px solid rgba(255,255,255,.35); transition:background .3s ease; }
       .focus-actions{ margin-top:.85rem; display:flex; gap:.5rem; flex-wrap:wrap; }
       .btn{
+        position:relative; overflow:hidden;
         appearance:none; border:1px solid var(--line); cursor:pointer;
-        background:#1c212d; color:var(--ink); font-family:"Noto Sans JP",sans-serif;
+        background:linear-gradient(180deg,#262c3b,#171b25);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+        color:var(--ink); font-family:"Noto Sans JP",sans-serif;
         font-weight:700; font-size:.82rem; letter-spacing:.06em;
         padding:.5rem .9rem; transition:background .15s ease, border-color .15s ease;
       }
-      .btn:hover{ background:#242b3a; border-color:#39435a; }
-      .btn.red{ background:linear-gradient(135deg,var(--accent),var(--accent-dark)); border-color:rgba(255,255,255,.25); color:#fff; }
+      .btn::after{
+        content:""; position:absolute; top:0; bottom:0; width:46px; pointer-events:none;
+        background:linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent);
+        transform:translateX(-80px) skewX(-18deg);
+        transition:none;
+      }
+      .btn:hover{ background:linear-gradient(180deg,#2e3648,#1b202c); border-color:#39435a; }
+      .btn:hover::after{ animation:btnShine .55s ease; }
+      @keyframes btnShine{ from{ transform:translateX(-80px) skewX(-18deg); } to{ transform:translateX(320px) skewX(-18deg); } }
+      .btn.red{
+        background:
+          linear-gradient(180deg, rgba(255,255,255,.32), rgba(255,255,255,.04) 45%, rgba(0,0,0,.18)),
+          linear-gradient(135deg,var(--accent),var(--accent-dark));
+        border-color:rgba(255,255,255,.25); color:#fff;
+      }
       .btn.red:hover{ filter:brightness(1.12); }
 
       /* Race info rotation */
       .info-body{ padding:.8rem .9rem .95rem; position:relative; }
       .info-slide{ position:absolute; inset:.8rem .9rem auto; opacity:0; transform:translateY(8px); transition:opacity .6s ease, transform .6s ease; pointer-events:none; }
       .info-slide.on{ opacity:1; transform:translateY(0); pointer-events:auto; }
-      .info-kicker{ font-size:.64rem; letter-spacing:.3em; color:var(--gold); font-weight:900; margin-bottom:.3rem; }
+      .info-kicker{ font-size:.64rem; letter-spacing:.3em; color:var(--gold); font-weight:900; margin-bottom:.3rem; text-shadow:0 0 10px rgba(245,179,1,.45); }
       .info-title{ font-weight:900; font-size:1.06rem; line-height:1.45; }
       .info-text{ color:var(--ink-dim); font-size:.8rem; line-height:1.65; margin-top:.25rem; }
       .info-dots{ display:flex; gap:6px; padding:0 .9rem .8rem; }
@@ -240,16 +361,28 @@
       /* ============ TICKER ============ */
       .ticker{
         margin-top:16px; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
-        background:linear-gradient(180deg,#10131a,#0a0c10);
+        background:linear-gradient(180deg,#141821,#0a0c10);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 8px 24px rgba(0,0,0,.35);
         display:flex; align-items:stretch; overflow:hidden;
       }
       .ticker-label{
+        position:relative; overflow:hidden;
         flex:none; display:flex; align-items:center;
-        background:linear-gradient(135deg,var(--accent),var(--accent-dark)); color:#fff;
-        font-family:"Barlow Condensed",sans-serif; font-style:italic; font-weight:800;
+        background:
+          linear-gradient(180deg, rgba(255,255,255,.36), rgba(255,255,255,.05) 42%, rgba(0,0,0,.10) 62%, rgba(0,0,0,.28)),
+          linear-gradient(135deg,var(--accent),var(--accent-dark));
+        color:#fff;
+        font-family:"Barlow Condensed",sans-serif; font-style:italic; font-weight:900;
         letter-spacing:.2em; font-size:1rem; padding:.5rem 1.1rem .5rem .9rem;
         clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);
+        text-shadow:0 1px 3px rgba(0,0,0,.45);
         transition:background .3s ease;
+      }
+      .ticker-label::after{
+        content:""; position:absolute; top:0; bottom:0; width:48px; pointer-events:none;
+        background:linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent);
+        transform:translateX(-90px) skewX(-18deg);
+        animation:shineSweep 4.6s ease-in-out infinite;
       }
       .ticker-viewport{ flex:1; overflow:hidden; display:flex; align-items:center; mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent); -webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent); }
       .ticker-track{
@@ -258,8 +391,8 @@
         font-size:.92rem; font-weight:700; letter-spacing:.05em;
       }
       .ticker-track .item{ padding:0 1.4rem; }
-      .ticker-track .sep{ color:var(--accent); }
-      .ticker-track .gold{ color:var(--gold); }
+      .ticker-track .sep{ color:var(--accent); text-shadow:0 0 8px var(--accent); }
+      .ticker-track .gold{ color:var(--gold); text-shadow:0 0 10px rgba(245,179,1,.35); }
       @keyframes tick{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
 
       footer{
@@ -277,8 +410,12 @@
       .sheet-back.open{ display:flex; }
       .sheet{
         width:min(580px,100%); max-height:90vh; overflow:auto;
-        background:linear-gradient(180deg,#181c26,#10131a);
+        background:
+          linear-gradient(155deg, rgba(255,255,255,.06), rgba(255,255,255,0) 40%),
+          linear-gradient(180deg,#181c26,#10131a);
         border:1px solid var(--line); border-bottom:0;
+        border-top:3px solid var(--accent);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 -18px 50px rgba(0,0,0,.5);
         padding:1.1rem 1.2rem 1.4rem;
         animation:sheetup .25s ease;
       }
@@ -301,8 +438,9 @@
       .swatches{ display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
       .swatch{
         width:44px; height:44px; border:2px solid transparent; cursor:pointer; padding:0; flex:none;
+        box-shadow:inset 0 2px 0 rgba(255,255,255,.35), inset 0 -8px 10px rgba(0,0,0,.30);
       }
-      .swatch.sel{ border-color:#fff; box-shadow:0 0 0 2px var(--accent); }
+      .swatch.sel{ border-color:#fff; box-shadow:0 0 0 2px var(--accent), 0 0 14px -2px var(--accent), inset 0 2px 0 rgba(255,255,255,.35); }
       .picker-wrap{
         display:inline-flex; align-items:center; gap:.55rem; margin-top:.6rem;
         border:1px dashed #39435a; padding:.45rem .7rem .45rem .5rem; cursor:pointer;
@@ -323,13 +461,20 @@
       @media (max-width: 560px){
         .event-sub{ letter-spacing:.18em; }
         .sponsor-label{ display:none; }
-        .sponsor-slide{ gap:1.3rem; }
+        .sponsor-slide{ gap:.7rem; }
+        .slogo{ font-size:1.22rem !important; padding:.28rem .6rem .28rem .35rem; }
+        .slogo small{ display:none; }
+        .slogo .mark{ width:22px; height:22px; font-size:.85rem; }
         .focus-num{ font-size:2rem; min-width:60px; }
         .ticker-track{ animation-duration:34s; }
       }
       @media (prefers-reduced-motion: reduce){
         .ticker-track{ animation-duration:120s; }
         .live-dot{ animation:none; }
+        .checker-strip{ animation:none; }
+        .topbar::before, .live-chip::after, .ticker-label::after,
+        .panel-head::after, .car-stage::after, .slogo::after{ animation:none; display:none; }
+        .btn:hover::after{ animation:none; }
         .sponsor-slide, .info-slide{ transition:none; }
       }
     </style>
@@ -348,7 +493,7 @@
           <div class="cond" id="clock">--:--:--</div>
           <small>JAPAN STANDARD TIME</small>
         </div>
-        <div class="ver-chip">バージョン 1</div>
+        <div class="ver-chip">バージョン 3</div>
       </div>
     </header>
     <div class="checker-strip"></div>
@@ -370,7 +515,7 @@
               allowfullscreen
               loading="lazy"></iframe>
             <div class="video-corner vc-tl">GT300 CLASS</div>
-            <div class="video-corner vc-br">cornwallalbion</div>
+            <div class="video-corner vc-br" id="cornerDriver">cornwallalbion</div>
           </div>
         </div>
         <div class="video-under">
@@ -391,9 +536,10 @@
           <div class="panel-head"><span class="sq"></span><h2>DRIVER FOCUS</h2><span class="jp">注目車両</span></div>
           <div class="focus-body">
             <div class="focus-driver">
+              <div class="focus-photo"><img id="driverPhotoImg" alt="ドライバーの写真" /><span class="initial" id="driverPhotoInitial">C</span></div>
               <div class="focus-num" id="focusNum">7</div>
               <div class="who">
-                <div class="name">cornwallalbion</div>
+                <div class="name" id="driverName">cornwallalbion</div>
                 <div class="team">GT300 CLASS — JAPAN</div>
               </div>
             </div>
@@ -443,7 +589,7 @@
 
     <footer>
       <span class="f-title">Granturismo GT300 race</span>
-      <span>GT7 LIVE 中継 — バージョン 1</span>
+      <span>GT7 LIVE 中継 — バージョン 3</span>
       <span>配信: Twitch / cornwallalbion</span>
       <span>※ 本ページはファンメイドの中継風フレームです。表示されるスポンサー名はすべて架空のものです。</span>
     </footer>
@@ -462,6 +608,21 @@
             <input type="color" id="accentPicker" value="#e60012" />
             自由に選ぶ <span class="hexval" id="accentHex">#E60012</span>
           </label>
+        </div>
+
+        <h4>ドライバー</h4>
+        <div class="field">
+          <label for="inDriverName">ドライバー名</label>
+          <input type="text" id="inDriverName" maxlength="24" placeholder="例: cornwallalbion" />
+        </div>
+        <div class="field">
+          <label>ドライバーの写真</label>
+          <div class="photo-row">
+            <div class="photo-preview"><img id="photoPreviewImg" alt="" /><span class="initial" id="photoPreviewInitial">C</span></div>
+            <label class="btn file-btn">📷 写真を選ぶ<input type="file" id="inPhoto" accept="image/*" hidden /></label>
+            <button class="btn" id="removePhoto" type="button">写真を削除</button>
+          </div>
+          <p class="field-note">大きな写真は自動で小さく縮小して、この端末に保存されます。</p>
         </div>
 
         <h4>FOCUSカー（自分の車）</h4>
@@ -650,6 +811,7 @@
         var KEY = "gt7live_focus_v1";
         var state = {
           accent:"#e60012",
+          driverName:"cornwallalbion", photo:null,
           carName:"GR Supra GT300", num:"7",
           color:"#e60012", colorName:"レーシングレッド"
         };
@@ -662,10 +824,32 @@
             if (/^#[0-9a-fA-F]{6}$/.test(saved.color || "")) state.color = saved.color;
             state.colorName = colorName(CAR_COLORS, state.color);
             if (saved.colorName && state.colorName === "カスタムカラー") state.colorName = String(saved.colorName).slice(0,20);
+            if (saved.driverName) state.driverName = String(saved.driverName).slice(0,24);
+            if (typeof saved.photo === "string" && saved.photo.indexOf("data:image/") === 0 && saved.photo.length < 600000) state.photo = saved.photo;
           }
         }catch(e){ /* storage unavailable — defaults stay */ }
 
         var root = document.documentElement;
+        var driverNameEl = document.getElementById("driverName");
+        var cornerDriver = document.getElementById("cornerDriver");
+        var driverPhotoImg = document.getElementById("driverPhotoImg");
+        var driverPhotoInitial = document.getElementById("driverPhotoInitial");
+        function initialOf(name){
+          var s = String(name || "").trim();
+          return s ? s.charAt(0).toUpperCase() : "C";
+        }
+        function setPanelPhoto(dataUrl, name){
+          if (dataUrl){
+            driverPhotoImg.src = dataUrl;
+            driverPhotoImg.style.display = "block";
+            driverPhotoInitial.style.display = "none";
+          } else {
+            driverPhotoImg.removeAttribute("src");
+            driverPhotoImg.style.display = "none";
+            driverPhotoInitial.style.display = "";
+            driverPhotoInitial.textContent = initialOf(name);
+          }
+        }
         var focusNum = document.getElementById("focusNum");
         var carNameEl = document.getElementById("carName");
         var metaNum = document.getElementById("metaNum");
@@ -678,6 +862,9 @@
           root.style.setProperty("--accent", state.accent);
           root.style.setProperty("--accent-dark", shade(state.accent, 0.62));
           root.style.setProperty("--car", state.color);
+          driverNameEl.textContent = state.driverName;
+          cornerDriver.textContent = state.driverName;
+          setPanelPhoto(state.photo, state.driverName);
           focusNum.textContent = state.num;
           carNameEl.textContent = state.carName;
           metaNum.textContent = "#" + state.num;
@@ -685,16 +872,20 @@
           colorDot.style.background = state.color;
           if (carBody) carBody.setAttribute("fill", state.color);
           if (carNumText) carNumText.textContent = state.num;
-          var t = "注目は #" + state.num + " cornwallalbion — " + state.carName;
+          var t = "注目は #" + state.num + " " + state.driverName + " — " + state.carName;
           INFO[1].t = t;
           infoSlides[1].titleEl.textContent = t;
-          TICKER[1] = "注目ドライバー: cornwallalbion（" + state.carName + " / GT300クラス）";
+          TICKER[1] = "注目ドライバー: " + state.driverName + "（" + state.carName + " / GT300クラス）";
           buildTicker();
         }
         applyAll();
 
         /* ----- Settings sheet wiring ----- */
         var back = document.getElementById("sheetBack");
+        var inDriver = document.getElementById("inDriverName");
+        var inPhoto = document.getElementById("inPhoto");
+        var photoPreviewImg = document.getElementById("photoPreviewImg");
+        var photoPreviewInitial = document.getElementById("photoPreviewInitial");
         var inName = document.getElementById("inCarName");
         var inNum = document.getElementById("inCarNum");
         var accentPicker = document.getElementById("accentPicker");
@@ -734,7 +925,54 @@
           root.style.setProperty("--car", draft.color);
           if (carBody) carBody.setAttribute("fill", draft.color);
           colorDot.style.background = draft.color;
+          driverNameEl.textContent = draft.driverName || state.driverName;
+          cornerDriver.textContent = draft.driverName || state.driverName;
+          setPanelPhoto(draft.photo, draft.driverName || state.driverName);
         }
+        function refreshPhotoPreview(){
+          if (!draft) return;
+          if (draft.photo){
+            photoPreviewImg.src = draft.photo;
+            photoPreviewImg.style.display = "block";
+            photoPreviewInitial.style.display = "none";
+          } else {
+            photoPreviewImg.removeAttribute("src");
+            photoPreviewImg.style.display = "none";
+            photoPreviewInitial.style.display = "";
+            photoPreviewInitial.textContent = initialOf(draft.driverName);
+          }
+        }
+        inDriver.addEventListener("input", function(){
+          if (!draft) return;
+          draft.driverName = inDriver.value.trim().slice(0,24);
+          refreshPhotoPreview(); preview();
+        });
+        inPhoto.addEventListener("change", function(){
+          var file = inPhoto.files && inPhoto.files[0];
+          inPhoto.value = "";
+          if (!file || !draft) return;
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function(){
+            var max = 256;
+            var w = img.naturalWidth || 1, h = img.naturalHeight || 1;
+            var scale = Math.min(1, max / Math.max(w, h));
+            var c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(w * scale));
+            c.height = Math.max(1, Math.round(h * scale));
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(url);
+            try{ draft.photo = c.toDataURL("image/jpeg", 0.85); }catch(e){ draft.photo = null; }
+            refreshPhotoPreview(); preview();
+          };
+          img.onerror = function(){ URL.revokeObjectURL(url); };
+          img.src = url;
+        });
+        document.getElementById("removePhoto").addEventListener("click", function(){
+          if (!draft) return;
+          draft.photo = null;
+          refreshPhotoPreview(); preview();
+        });
         accentPicker.addEventListener("input", function(){
           draft.accent = accentPicker.value;
           accentHex.textContent = draft.accent.toUpperCase();
@@ -748,7 +986,9 @@
         });
 
         document.getElementById("openSettings").addEventListener("click", function(){
-          draft = { accent: state.accent, carName: state.carName, num: state.num, color: state.color, colorName: state.colorName };
+          draft = { accent: state.accent, driverName: state.driverName, photo: state.photo, carName: state.carName, num: state.num, color: state.color, colorName: state.colorName };
+          inDriver.value = draft.driverName;
+          refreshPhotoPreview();
           inName.value = draft.carName;
           inNum.value = draft.num;
           accentPicker.value = draft.accent; accentHex.textContent = draft.accent.toUpperCase();
@@ -761,12 +1001,23 @@
         back.addEventListener("click", function(e){ if (e.target === back) closeSheet(); });
         document.getElementById("saveSettings").addEventListener("click", function(){
           if (!draft) return;
+          var dn = inDriver.value.trim();
           var nm = inName.value.trim();
           var no = inNum.value.trim();
+          if (dn) draft.driverName = dn.slice(0,24);
           if (nm) draft.carName = nm.slice(0,40);
           if (no !== "" && !isNaN(Number(no))) draft.num = String(Math.max(0, Math.min(999, Number(no))));
           state = draft; draft = null;
-          try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ /* ignore */ }
+          try{
+            localStorage.setItem(KEY, JSON.stringify(state));
+          }catch(e){
+            /* storage full — keep everything except the photo */
+            try{
+              var slim = { accent: state.accent, driverName: state.driverName, photo: null, carName: state.carName, num: state.num, color: state.color, colorName: state.colorName };
+              localStorage.setItem(KEY, JSON.stringify(slim));
+              state.photo = null;
+            }catch(e2){ /* ignore */ }
+          }
           applyAll();
           back.classList.remove("open");
         });
